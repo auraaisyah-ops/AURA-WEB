@@ -1,47 +1,441 @@
-// ======================================
-// BASEMAP DAN DATA LAYER
-// ======================================
 
-var baseMapsTree = [
-    {
-        label: "OpenStreetMap",
-        layer: layer_OpenStreetMap_0
-    },
-    {
-        label: "Satellite (Esri)",
-        layer: layer_Satellite_0
-    },
-    {
-        label: "Topographic",
-        layer: layer_Topographic_0
-    }
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebGIS Jakarta | Kereta & Genangan</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+<style>
+:root {
+  --navy:#10243a;
+  --blue:#1769aa;
+  --light:#f3f6fa;
+  --text:#26384a;
+  --muted:#718096;
+}
+* {box-sizing:border-box;margin:0;padding:0}
+body {
+  font-family:Arial,sans-serif;
+  background:var(--light);
+  color:var(--text);
+}
+header {
+  height:72px;
+  background:var(--navy);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 28px;
+  box-shadow:0 3px 12px #0002;
+}
+.brand {display:flex;align-items:center;gap:13px}
+.brand-icon {
+  width:42px;height:42px;border-radius:12px;
+  display:grid;place-items:center;
+  background:#ffffff20;color:#70c4ff;font-size:20px;
+}
+.brand h1 {font-size:17px;letter-spacing:.3px}
+.brand p {font-size:11px;color:#b9c8d8;margin-top:4px}
+.header-right {font-size:12px;color:#cbd5e1}
+main {padding:22px 26px}
+.intro {margin-bottom:20px}
+.intro h2 {font-size:23px;color:var(--navy)}
+.intro p {font-size:13px;color:var(--muted);margin-top:7px}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:15px;margin-bottom:20px;
+}
+.stat {
+  background:white;border-radius:13px;
+  padding:17px;box-shadow:0 2px 10px #10243a0b;
+  display:flex;align-items:center;gap:15px;
+}
+.stat-icon {
+  width:45px;height:45px;border-radius:12px;
+  display:grid;place-items:center;font-size:19px;
+}
+.stat strong {font-size:23px;color:var(--navy)}
+.stat p {font-size:11px;color:var(--muted);margin-top:5px}
+.blue {background:#e6f2ff;color:#1769aa}
+.red {background:#fff0ed;color:#e15c49}
+.green {background:#e6f8ef;color:#1b9a60}
+.purple {background:#f1eaff;color:#8155bd}
+.workspace {
+  display:grid;
+  grid-template-columns:300px 1fr;
+  gap:17px;
+  align-items:stretch;
+}
+.sidebar,.map-card {
+  background:white;border-radius:13px;
+  box-shadow:0 2px 10px #10243a0b;
+}
+.sidebar {padding:19px}
+.section {margin-bottom:23px}
+.section h3 {
+  font-size:13px;color:var(--navy);
+  margin-bottom:13px;
+}
+.searchbox {
+  display:flex;border:1px solid #dce3eb;
+  border-radius:8px;overflow:hidden;
+}
+.searchbox input {
+  min-width:0;flex:1;border:0;padding:11px;
+  outline:none;font-size:12px;
+}
+.searchbox button {
+  border:0;background:var(--blue);
+  color:white;padding:0 14px;cursor:pointer;
+}
+.base-buttons {display:grid;gap:8px}
+.base-buttons button {
+  border:1px solid #dce3eb;background:white;
+  border-radius:8px;padding:10px;
+  text-align:left;font-size:12px;cursor:pointer;
+}
+.base-buttons button.active {
+  border-color:var(--blue);
+  background:#edf6ff;color:var(--blue);
+  font-weight:bold;
+}
+.layer {
+  display:flex;align-items:center;gap:9px;
+  font-size:12px;margin:13px 0;cursor:pointer;
+}
+.layer input {accent-color:var(--blue)}
+.dot {
+  width:10px;height:10px;border-radius:50%;
+  display:inline-block;
+}
+.legend-note {
+  font-size:11px;color:var(--muted);
+  line-height:1.7;
+}
+.tool-buttons {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tool-buttons button {
+  padding:10px 7px;border:1px solid #dce3eb;
+  background:white;border-radius:8px;
+  font-size:11px;cursor:pointer;color:var(--text);
+}
+.tool-buttons button:hover {background:#edf6ff}
+.map-card {overflow:hidden}
+.map-toolbar {
+  padding:14px 17px;display:flex;
+  justify-content:space-between;align-items:center;
+  border-bottom:1px solid #edf0f4;
+}
+.map-toolbar strong {font-size:13px}
+.map-toolbar span {font-size:11px;color:var(--muted)}
+#map {height:570px;width:100%;z-index:1}
+footer {
+  text-align:center;padding:20px;
+  font-size:11px;color:var(--muted);
+}
+.leaflet-popup-content {font-size:12px;line-height:1.7}
+@media(max-width:850px) {
+  main {padding:15px}
+  .stats {grid-template-columns:repeat(2,1fr)}
+  .workspace {grid-template-columns:1fr}
+  #map {height:480px}
+}
+@media(max-width:480px) {
+  header {padding:0 14px}
+  .brand h1 {font-size:13px}
+  .header-right {display:none}
+  .stats {gap:9px}
+  .stat {padding:12px;gap:9px}
+  .stat strong {font-size:19px}
+  .stat-icon {width:37px;height:37px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon"><i class="fa-solid fa-train-subway"></i></div>
+    <div>
+      <h1>JAKARTA SPATIAL MONITOR</h1>
+      <p>WebGIS Jaringan Kereta Api & Sebaran Genangan Air</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <i class="fa-solid fa-location-dot"></i>
+    DKI JAKARTA, INDONESIA
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <h2>Dashboard Informasi Spasial Jakarta</h2>
+    <p>Visualisasi jaringan transportasi kereta api dan informasi genangan air secara interaktif.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-icon blue"><i class="fa-solid fa-train"></i></div>
+      <div><strong id="stationCount">0</strong><p>Titik Stasiun</p></div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon red"><i class="fa-solid fa-water"></i></div>
+      <div><strong id="floodCount">0</strong><p>Area Genangan</p></div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon green"><i class="fa-solid fa-route"></i></div>
+      <div><strong id="railCount">0</strong><p>Jaringan Jalur</p></div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon purple"><i class="fa-solid fa-map"></i></div>
+      <div><strong>DKI</strong><p>Wilayah Kajian</p></div>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <aside class="sidebar">
+
+      <div class="section">
+        <h3><i class="fa-solid fa-magnifying-glass"></i> PENCARIAN LOKASI</h3>
+        <div class="searchbox">
+          <input id="searchInput" placeholder="Cari nama tempat...">
+          <button onclick="searchPlace()"><i class="fa-solid fa-search"></i></button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3><i class="fa-solid fa-layer-group"></i> BASEMAP</h3>
+        <div class="base-buttons">
+          <button class="active" onclick="changeBase('osm',this)"> <i class="fa-solid fa-map"></i> OpenStreetMap</button>
+          <button onclick="changeBase('satellite',this)"><i class="fa-solid fa-earth-asia"></i> Satellite Esri</button>
+          <button onclick="changeBase('topo',this)"><i class="fa-solid fa-mountain"></i> Topographic</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3><i class="fa-solid fa-sliders"></i> KONTROL LAYER</h3>
+        <label class="layer"><input type="checkbox" id="stationsCheck" checked onchange="toggleLayer('stations',this.checked)"><span class="dot" style="background:#1769aa"></span> Titik Stasiun</label>
+        <label class="layer"><input type="checkbox" id="railsCheck" checked onchange="toggleLayer('rails',this.checked)"><span class="dot" style="background:#e6a23c"></span> Jalur Kereta Api</label>
+        <label class="layer"><input type="checkbox" id="floodCheck" checked onchange="toggleLayer('flood',this.checked)"><span class="dot" style="background:#e05252"></span> Genangan Air</label>
+        <label class="layer"><input type="checkbox" id="boundaryCheck" checked onchange="toggleLayer('boundary',this.checked)"><span class="dot" style="background:#667788"></span> Batas Wilayah (ilustrasi)</label>
+      </div>
+
+      <div class="section">
+        <h3><i class="fa-solid fa-ruler-combined"></i> TOOLS PETA</h3>
+        <div class="tool-buttons">
+          <button onclick="resetMap()"><i class="fa-solid fa-house"></i> Lokasi Awal</button>
+          <button onclick="measureDistance()"><i class="fa-solid fa-ruler"></i> Ukur Jarak</button>
+          <button onclick="clearMeasure()"><i class="fa-solid fa-eraser"></i> Hapus Ukuran</button>
+          <button onclick="map.zoomIn()"><i class="fa-solid fa-plus"></i> Perbesar</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3><i class="fa-solid fa-circle-info"></i> KETERANGAN</h3>
+        <p class="legend-note">
+          <span style="color:#1769aa">●</span> Titik stasiun<br>
+          <span style="color:#e6a23c">━</span> Jalur kereta api<br>
+          <span style="color:#e05252">●</span> Area genangan<br>
+          <span style="color:#667788">━</span> Batas wilayah ilustratif
+        </p>
+      </div>
+
+    </aside>
+
+    <section class="map-card">
+      <div class="map-toolbar">
+        <strong><i class="fa-solid fa-map-location-dot"></i> Peta Interaktif DKI Jakarta</strong>
+        <span>Leaflet Web Mapping</span>
+      </div>
+      <div id="map"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  WEBGIS JAKARTA SPATIAL MONITOR · Sistem Informasi Geografis · 2026
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+const map = L.map('map').setView([-6.2088,106.8456],11);
+
+const bases = {
+  osm:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    attribution:'&copy; OpenStreetMap contributors',maxZoom:19
+  }),
+  satellite:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{
+    attribution:'Tiles &copy; Esri',maxZoom:19
+  }),
+  topo:L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{
+    attribution:'&copy; OpenTopoMap contributors',maxZoom:17
+  })
+};
+bases.osm.addTo(map);
+
+function changeBase(name,button) {
+  Object.values(bases).forEach(layer=>map.removeLayer(layer));
+  bases[name].addTo(map);
+  document.querySelectorAll('.base-buttons button').forEach(b=>b.classList.remove('active'));
+  button.classList.add('active');
+}
+
+// DATA DEMONSTRASI
+// Ganti data ini dengan GeoJSON asli jika tersedia.
+
+const stations = [
+  ["Jakarta Kota",-6.1376,106.8141],
+  ["Mangga Besar",-6.1492,106.8295],
+  ["Sawah Besar",-6.1614,106.8305],
+  ["Juanda",-6.1665,106.8311],
+  ["Gambir",-6.1767,106.8306],
+  ["Gondangdia",-6.1857,106.8328],
+  ["Cikini",-6.1965,106.8387],
+  ["Manggarai",-6.2097,106.8503],
+  ["Jatinegara",-6.2153,106.8703],
+  ["Sudirman",-6.2025,106.8231],
+  ["Tanah Abang",-6.1856,106.8106],
+  ["Palmerah",-6.2074,106.7972],
+  ["Kebayoran",-6.2372,106.7828],
+  ["Duri",-6.1549,106.7994],
+  ["Angke",-6.1448,106.8001],
+  ["Pasar Senen",-6.1748,106.8422]
 ];
 
-var overlaysTree = [
-    {
-        label: '<img src="legend/TitikStasiun_3.png" /> Titik Stasiun',
-        layer: layer_TitikStasiun_3
-    },
-    {
-        label: '<img src="legend/JalurKeretaApi_2.png" /> Jalur Kereta Api',
-        layer: layer_JalurKeretaApi_2
-    },
-    {
-        label: '<img src="legend/GenanganAir_1.png" /> Genangan Air',
-        layer: layer_GenanganAir_1
-    },
-    {
-        label: '<img src="legend/BatasKabKota_4.png" /> Batas Kab/Kota',
-        layer: layer_BatasKabKota_4
-    }
+const stationLayer = L.layerGroup();
+stations.forEach(s=>{
+  L.circleMarker([s[1],s[2]],{
+    radius:6,color:'#fff',weight:2,
+    fillColor:'#1769aa',fillOpacity:1
+  }).bindPopup('<b>Stasiun '+s[0]+'</b><br>Jaringan transportasi kereta api Jakarta')
+  .addTo(stationLayer);
+});
+stationLayer.addTo(map);
+
+// Jalur ilustratif, bukan geometri resmi.
+const railLayer = L.layerGroup();
+const railRoutes = [
+  stations.slice(0,9),
+  stations.slice(9,13),
+  stations.slice(13,16)
 ];
+railRoutes.forEach(route=>{
+  L.polyline(route.map(s=>[s[1],s[2]]),{
+    color:'#e6a23c',weight:4,opacity:.85
+  }).addTo(railLayer);
+});
+railLayer.addTo(map);
 
-var lay = L.control.layers.tree(
-    baseMapsTree,
-    overlaysTree,
-    {
-        collapsed: false
-    }
-);
+// Titik genangan demonstrasi
+const floodLayer = L.layerGroup();
+const floods = [
+  ["Contoh area genangan Jakarta Utara",-6.125,106.825],
+  ["Contoh area genangan Jakarta Barat",-6.155,106.765],
+  ["Contoh area genangan Jakarta Timur",-6.215,106.910],
+  ["Contoh area genangan Jakarta Selatan",-6.255,106.825],
+  ["Contoh area genangan Jakarta Pusat",-6.185,106.850]
+];
+floods.forEach(f=>{
+  L.circle([f[1],f[2]],{
+    radius:450,color:'#e05252',
+    fillColor:'#e05252',fillOpacity:.35
+  }).bindPopup('<b>'+f[0]+'</b><br>Simbol demonstrasi, bukan data kejadian terverifikasi.')
+  .addTo(floodLayer);
+});
+floodLayer.addTo(map);
 
-lay.addTo(map);
+// Batas wilayah ilustratif, bukan batas administrasi resmi
+const boundaryLayer = L.layerGroup();
+L.rectangle([[-6.36,106.68],[-6.08,106.98]],{
+  color:'#667788',weight:2,fill:false,dashArray:'6 5'
+}).bindPopup('Area cakupan ilustratif DKI Jakarta')
+.addTo(boundaryLayer);
+boundaryLayer.addTo(map);
+
+document.getElementById('stationCount').textContent=stations.length;
+document.getElementById('floodCount').textContent=floods.length;
+document.getElementById('railCount').textContent=railRoutes.length;
+
+const layers = {
+  stations:stationLayer,
+  rails:railLayer,
+  flood:floodLayer,
+  boundary:boundaryLayer
+};
+
+function toggleLayer(name,show) {
+  if(show) map.addLayer(layers[name]);
+  else map.removeLayer(layers[name]);
+}
+
+function resetMap() {
+  map.setView([-6.2088,106.8456],11);
+}
+
+function searchPlace() {
+  const q=document.getElementById('searchInput').value.trim();
+  if(!q) return alert('Masukkan nama lokasi terlebih dahulu.');
+  fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q+', Jakarta, Indonesia'))
+  .then(r=>r.json())
+  .then(data=>{
+    if(!data.length) return alert('Lokasi tidak ditemukan.');
+    const lat=Number(data[0].lat),lon=Number(data[0].lon);
+    map.setView([lat,lon],16);
+    L.marker([lat,lon]).addTo(map)
+      .bindPopup('<b>'+data[0].display_name+'</b>').openPopup();
+  })
+  .catch(()=>alert('Pencarian gagal. Periksa koneksi internet.'));
+}
+document.getElementById('searchInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter') searchPlace();
+});
+
+let measurePoints=[];
+let measureLine=null;
+let measureMarkers=[];
+let measuring=false;
+
+function measureDistance() {
+  measuring=true;
+  measurePoints=[];
+  clearMeasure();
+  measuring=true;
+  alert('Klik dua titik pada peta untuk mengukur jarak.');
+}
+map.on('click',e=>{
+  if(!measuring) return;
+  measurePoints.push(e.latlng);
+  const marker=L.circleMarker(e.latlng,{
+    radius:5,color:'#fff',weight:2,fillColor:'#1769aa',fillOpacity:1
+  }).addTo(map);
+  measureMarkers.push(marker);
+  if(measurePoints.length===2) {
+    const distance=map.distance(measurePoints[0],measurePoints[1]);
+    measureLine=L.polyline(measurePoints,{color:'#1769aa',weight:4}).addTo(map);
+    L.popup().setLatLng(e.latlng)
+      .setContent('<b>Jarak: '+(distance/1000).toFixed(3)+' km</b>')
+      .openOn(map);
+    measuring=false;
+  }
+});
+
+function clearMeasure() {
+  measuring=false;
+  measurePoints=[];
+  if(measureLine) map.removeLayer(measureLine);
+  measureLine=null;
+  measureMarkers.forEach(m=>map.removeLayer(m));
+  measureMarkers=[];
+  map.closePopup();
+}
+</script>
+
+</body>
+</html>
