@@ -1,480 +1,673 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WebGIS Jaringan Kereta dan Genangan Jakarta</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <title>Jaringan Kereta Api dan Sebaran Genangan Air di DKI Jakarta</title>
 
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- color:#263747;
- background:#f4f6f8;
-}
-header{
- background:#173b59;
- color:white;
- padding:17px 24px;
- display:flex;
- align-items:center;
- justify-content:space-between;
-}
-header h2{font-size:18px;margin:0}
-header p{font-size:12px;margin:5px 0 0;color:#d3e2ef}
-.header-icon{font-size:25px;color:#8ecbfa}
-.container{padding:18px 22px}
-.intro{margin-bottom:16px}
-.intro h3{margin:0 0 5px;font-size:19px}
-.intro p{font-size:12px;color:#718096;margin:0}
-.stats{
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:12px;
- margin-bottom:16px;
-}
-.stat{
- background:white;
- border:1px solid #e4e9ef;
- border-radius:9px;
- padding:13px 16px;
- display:flex;
- align-items:center;
- gap:13px;
-}
-.stat i{font-size:21px;color:#2878ae}
-.stat strong{font-size:21px;color:#173b59}
-.stat small{display:block;color:#758397;font-size:11px;margin-top:4px}
-.content{
- display:grid;
- grid-template-columns:260px 1fr;
- gap:14px;
-}
-.panel,.map-panel{
- background:white;
- border:1px solid #e3e8ee;
- border-radius:9px;
- overflow:hidden;
-}
-.panel{padding:16px}
-.panel h4{
- font-size:12px;
- color:#173b59;
- margin:0 0 12px;
- letter-spacing:.4px;
-}
-.group{margin-bottom:21px}
-.search{
- display:flex;
- border:1px solid #dce3ea;
- border-radius:6px;
- overflow:hidden;
-}
-.search input{
- width:100%;
- min-width:0;
- border:0;
- padding:10px;
- outline:none;
- font-size:12px;
-}
-.search button{
- border:0;
- background:#2878ae;
- color:white;
- padding:0 13px;
- cursor:pointer;
-}
-.layer-option{
- display:flex;
- gap:8px;
- align-items:center;
- font-size:12px;
- margin:12px 0;
- cursor:pointer;
-}
-.layer-option input{accent-color:#2878ae}
-.base-option{
- display:block;
- width:100%;
- text-align:left;
- border:1px solid #e0e6ec;
- background:white;
- border-radius:6px;
- padding:9px 10px;
- margin:7px 0;
- cursor:pointer;
- font-size:12px;
- color:#33475b;
-}
-.base-option.active{
- background:#edf6fc;
- border-color:#2878ae;
- color:#17699f;
-}
-.tools{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:7px;
-}
-.tools button{
- padding:9px 5px;
- border:1px solid #dce3ea;
- border-radius:6px;
- background:white;
- font-size:11px;
- cursor:pointer;
-}
-.tools button:hover{background:#edf6fc}
-.map-title{
- padding:12px 15px;
- border-bottom:1px solid #e8edf1;
- font-size:12px;
- font-weight:bold;
- display:flex;
- justify-content:space-between;
-}
-.map-title span{font-weight:normal;color:#8491a0}
-#map{height:590px;width:100%}
-.coordinate{
- background:#173b59;
- color:white;
- font-size:11px;
- padding:9px 13px;
-}
-footer{
- text-align:center;
- font-size:10px;
- color:#8995a3;
- padding:16px;
-}
-@media(max-width:750px){
- .container{padding:12px}
- .content{grid-template-columns:1fr}
- .stats{gap:7px}
- .stat{padding:10px 7px;gap:7px}
- .stat strong{font-size:17px}
- .stat small{font-size:9px}
- #map{height:480px}
- header{padding:14px}
- header h2{font-size:14px}
-}
-</style>
+    <link rel="stylesheet" href="css/leaflet.css">
+    <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+    <link rel="stylesheet" href="css/qgis2web.css">
+    <link rel="stylesheet" href="css/fontawesome-all.min.css">
+    <link rel="stylesheet" href="css/leaflet.photon.css">
+    <link rel="stylesheet" href="css/leaflet-measure.css">
+
+    <style>
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        #header {
+            height: 74px;
+            background: #3182bd;
+            padding: 8px 18px;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+        }
+
+        #header h1 {
+            margin: 0;
+            font-size: 24px;
+            line-height: 1.2;
+            font-weight: bold;
+        }
+
+        #map {
+            width: 100%;
+            height: calc(100% - 74px);
+        }
+
+        .custom-widget {
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+            box-shadow: 0 1px 5px rgba(0,0,0,.35);
+            font-family: Arial, sans-serif;
+            color: #333;
+        }
+
+        .widget-title {
+            color: #3182bd;
+            font-weight: bold;
+            margin-bottom: 7px;
+            font-size: 13px;
+        }
+
+        .search-input {
+            width: 180px;
+            max-width: 48vw;
+            padding: 7px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            box-sizing: border-box;
+        }
+
+        .widget-button {
+            padding: 7px 10px;
+            background: #3182bd;
+            border: none;
+            border-radius: 3px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .widget-button:hover {
+            background: #21618c;
+        }
+
+        .home-button {
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 4px;
+            background: white;
+            box-shadow: 0 1px 5px rgba(0,0,0,.4);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .info-content {
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 650px) {
+            #header {
+                height: 64px;
+                padding: 6px 10px;
+            }
+
+            #header h1 {
+                font-size: 17px;
+            }
+
+            #map {
+                height: calc(100% - 64px);
+            }
+
+            .search-input {
+                width: 145px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<header>
- <div>
-  <h2><i class="fa-solid fa-train-subway"></i> WEBGIS JAKARTA</h2>
-  <p>Jaringan Kereta Api dan Sebaran Genangan Air</p>
- </div>
- <div class="header-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+<header id="header">
+    <h1>Jaringan Kereta Api dan Sebaran Genangan Air di DKI Jakarta</h1>
 </header>
 
-<div class="container">
+<div id="map"></div>
 
- <div class="intro">
-  <h3>Informasi Spasial DKI Jakarta</h3>
-  <p>Peta interaktif jaringan transportasi kereta api dan persebaran genangan air.</p>
- </div>
+<script src="js/qgis2web_expressions.js"></script>
+<script src="js/leaflet.js"></script>
+<script src="js/L.Control.Layers.Tree.min.js"></script>
+<script src="js/leaflet.rotatedMarker.js"></script>
+<script src="js/leaflet.pattern.js"></script>
+<script src="js/leaflet-hash.js"></script>
+<script src="js/Autolinker.min.js"></script>
+<script src="js/rbush.min.js"></script>
+<script src="js/labelgun.min.js"></script>
+<script src="js/labels.js"></script>
+<script src="js/leaflet.photon.js"></script>
+<script src="js/leaflet-measure.js"></script>
 
- <div class="stats">
-  <div class="stat">
-   <i class="fa-solid fa-train"></i>
-   <div><strong id="stationCount">-</strong><small>Titik Stasiun</small></div>
-  </div>
-  <div class="stat">
-   <i class="fa-solid fa-water"></i>
-   <div><strong id="floodCount">-</strong><small>Fitur Genangan</small></div>
-  </div>
-  <div class="stat">
-   <i class="fa-solid fa-route"></i>
-   <div><strong id="railCount">-</strong><small>Fitur Jalur Kereta</small></div>
-  </div>
- </div>
-
- <div class="content">
-
-  <aside class="panel">
-
-   <div class="group">
-    <h4><i class="fa-solid fa-magnifying-glass"></i> PENCARIAN LOKASI</h4>
-    <div class="search">
-     <input id="searchInput" placeholder="Masukkan nama lokasi...">
-     <button onclick="searchLocation()"><i class="fa-solid fa-search"></i></button>
-    </div>
-   </div>
-
-   <div class="group">
-    <h4><i class="fa-solid fa-map"></i> PILIHAN BASEMAP</h4>
-    <button class="base-option active" onclick="setBase('osm',this)">OpenStreetMap</button>
-    <button class="base-option" onclick="setBase('satellite',this)">Satellite Esri</button>
-    <button class="base-option" onclick="setBase('topo',this)">Topographic</button>
-   </div>
-
-   <div class="group">
-    <h4><i class="fa-solid fa-layer-group"></i> PENGATURAN LAYER</h4>
-    <label class="layer-option">
-     <input type="checkbox" checked onchange="toggle('stations',this.checked)">
-     <span style="color:#1769aa">●</span> Titik Stasiun
-    </label>
-    <label class="layer-option">
-     <input type="checkbox" checked onchange="toggle('rails',this.checked)">
-     <span style="color:#e6a23c">━</span> Jalur Kereta Api
-    </label>
-    <label class="layer-option">
-     <input type="checkbox" checked onchange="toggle('flood',this.checked)">
-     <span style="color:#e05252">●</span> Genangan Air
-    </label>
-    <label class="layer-option">
-     <input type="checkbox" checked onchange="toggle('boundary',this.checked)">
-     <span style="color:#64748b">━</span> Batas Kab/Kota
-    </label>
-   </div>
-
-   <div class="group">
-    <h4><i class="fa-solid fa-ruler-combined"></i> TOOLS PETA</h4>
-    <div class="tools">
-     <button onclick="homeMap()"><i class="fa-solid fa-house"></i> Home</button>
-     <button onclick="startMeasure()"><i class="fa-solid fa-ruler"></i> Ukur Jarak</button>
-     <button onclick="clearMeasure()"><i class="fa-solid fa-eraser"></i> Hapus Ukuran</button>
-     <button onclick="map.zoomIn()"><i class="fa-solid fa-plus"></i> Zoom In</button>
-    </div>
-   </div>
-
-   <div class="group">
-    <h4><i class="fa-solid fa-circle-info"></i> INFORMASI</h4>
-    <p style="font-size:11px;line-height:1.7;color:#718096">
-     Klik fitur pada peta untuk melihat informasi atributnya. Gunakan kontrol layer untuk mengatur tampilan peta.
-    </p>
-   </div>
-
-  </aside>
-
-  <section class="map-panel">
-   <div class="map-title">
-    <div><i class="fa-solid fa-map-location-dot"></i> PETA INTERAKTIF</div>
-    <span>DKI Jakarta</span>
-   </div>
-   <div id="map"></div>
-   <div class="coordinate" id="coordinates">
-    Koordinat: Arahkan kursor ke peta
-   </div>
-  </section>
-
- </div>
-</div>
-
-<footer>
- WebGIS Jaringan Kereta Api dan Sebaran Genangan Air DKI Jakarta
-</footer>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-<!-- Memuat data hasil ekspor QGIS2Web -->
+<!-- DATA ASLI QGIS2WEB -->
 <script src="data/GenanganAir_1.js"></script>
 <script src="data/JalurKeretaApi_2.js"></script>
 <script src="data/TitikStasiun_3.js"></script>
 <script src="data/BatasKabKota_4.js"></script>
 
 <script>
-const map=L.map('map',{
- zoomControl:true
-}).setView([-6.2,106.82],11);
+/* =====================================
+   1. INISIALISASI PETA
+===================================== */
 
-const baseMaps={
- osm:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-  attribution:'&copy; OpenStreetMap contributors',
-  maxZoom:19
- }),
- satellite:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{
-  attribution:'Tiles &copy; Esri',
-  maxZoom:19
- }),
- topo:L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{
-  attribution:'&copy; OpenTopoMap',
-  maxZoom:17
- })
-};
+var map = L.map('map', {
+    zoomControl: false,
+    maxZoom: 28,
+    minZoom: 1
+}).fitBounds([
+    [-6.485686483097711, 106.67062117276558],
+    [-6.046184055540042, 107.06753385363021]
+]);
 
-baseMaps.osm.addTo(map);
+var hash = new L.Hash(map);
 
-function setBase(name,button){
- Object.values(baseMaps).forEach(layer=>map.removeLayer(layer));
- baseMaps[name].addTo(map);
- document.querySelectorAll('.base-option').forEach(b=>b.classList.remove('active'));
- button.classList.add('active');
-}
+map.attributionControl.setPrefix(
+    'WebGIS DKI Jakarta · Leaflet · QGIS'
+);
 
-// Membuat layer dari data GeoJSON QGIS2Web
-function getGeoJSON(data,name,color,point=false){
- if(!data){
-  console.error('Data tidak ditemukan:',name);
-  return L.geoJSON(null);
- }
- return L.geoJSON(data,{
-  pointToLayer:function(feature,latlng){
-   return L.circleMarker(latlng,{
-    radius:6,
-    color:'#ffffff',
-    weight:1.5,
-    fillColor:color,
-    fillOpacity:0.95
-   });
-  },
-  style:function(feature){
-   return {
-    color:color,
-    weight:2,
-    opacity:0.9,
-    fillColor:color,
-    fillOpacity:0.35
-   };
-  },
-  onEachFeature:function(feature,layer){
-   let props=feature.properties||{};
-   let html='<b>'+name+'</b><hr>';
-   Object.keys(props).forEach(key=>{
-    let value=props[key];
-    if(value!==null && value!==undefined){
-     html+='<b>'+key+':</b> '+String(value)+'<br>';
+var autolinker = new Autolinker({
+    truncate: {
+        length: 30,
+        location: 'smart'
     }
-   });
-   layer.bindPopup(html);
-  }
- });
+});
+
+var initialBounds = [
+    [-6.485686483097711, 106.67062117276558],
+    [-6.046184055540042, 107.06753385363021]
+];
+
+
+/* =====================================
+   2. BASEMAP GOOGLE ROAD
+===================================== */
+
+var layer_GoogleRoad_0 = L.tileLayer(
+    'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
+    {
+        opacity: 1,
+        attribution: 'Map data © Google',
+        minZoom: 1,
+        maxZoom: 28,
+        maxNativeZoom: 20
+    }
+).addTo(map);
+
+
+/* =====================================
+   3. FUNGSI POPUP DAN HIGHLIGHT
+===================================== */
+
+function highlightFeature(e) {
+    var layer = e.target;
+
+    if (
+        layer.feature.geometry.type === 'LineString' ||
+        layer.feature.geometry.type === 'MultiLineString'
+    ) {
+        layer.setStyle({
+            color: 'rgba(255,255,0,1)'
+        });
+    } else {
+        layer.setStyle({
+            fillColor: 'rgba(255,255,0,1)',
+            fillOpacity: 1
+        });
+    }
 }
 
-// Variabel data berasal dari file JS qgis2web
-const floodData=typeof json_GenanganAir_1!=='undefined'?json_GenanganAir_1:null;
-const railData=typeof json_JalurKeretaApi_2!=='undefined'?json_JalurKeretaApi_2:null;
-const stationData=typeof json_TitikStasiun_3!=='undefined'?json_TitikStasiun_3:null;
-const boundaryData=typeof json_BatasKabKota_4!=='undefined'?json_BatasKabKota_4:null;
+function addHighlight(layer) {
+    layer.on({
+        mouseover: highlightFeature,
+        mouseout: function(e) {
+            var target = e.target;
 
-const layers={
- flood:getGeoJSON(floodData,'Genangan Air','#e05252'),
- rails:getGeoJSON(railData,'Jalur Kereta Api','#e6a23c'),
- stations:getGeoJSON(stationData,'Titik Stasiun','#1769aa',true),
- boundary:getGeoJSON(boundaryData,'Batas Kab/Kota','#64748b')
+            if (target.feature.geometry.type === 'LineString' ||
+                target.feature.geometry.type === 'MultiLineString') {
+                target.setStyle({
+                    color: 'rgba(255,7,17,1)',
+                    weight: 7
+                });
+            } else {
+                target.setStyle({
+                    fillColor: 'rgba(207,233,252,1)',
+                    fillOpacity: 1
+                });
+            }
+        }
+    });
+}
+
+
+/* =====================================
+   4. LAYER GENANGAN AIR
+===================================== */
+
+map.createPane('pane_GenanganAir_1');
+map.getPane('pane_GenanganAir_1').style.zIndex = 401;
+
+function pop_GenanganAir_1(feature, layer) {
+    addHighlight(layer);
+
+    var popup = `
+        <table>
+            <tr>
+                <th>FID</th>
+                <td>${feature.properties['fid'] ?? ''}</td>
+            </tr>
+            <tr>
+                <th>KECAMATAN</th>
+                <td>${feature.properties['kecamatan'] ?? ''}</td>
+            </tr>
+            <tr>
+                <th>KELURAHAN</th>
+                <td>${feature.properties['kelurahan'] ?? ''}</td>
+            </tr>
+            <tr>
+                <th>KETERANGAN</th>
+                <td>${feature.properties['keterangan'] ?? ''}</td>
+            </tr>
+        </table>
+    `;
+
+    layer.bindPopup(popup);
+}
+
+function style_GenanganAir_1() {
+    return {
+        pane: 'pane_GenanganAir_1',
+        color: 'rgba(110,110,110,1)',
+        weight: 3,
+        fill: true,
+        fillOpacity: 1,
+        fillColor: 'rgba(207,233,252,1)',
+        interactive: true
+    };
+}
+
+var layer_GenanganAir_1 = L.geoJson(
+    json_GenanganAir_1,
+    {
+        pane: 'pane_GenanganAir_1',
+        onEachFeature: pop_GenanganAir_1,
+        style: style_GenanganAir_1
+    }
+).addTo(map);
+
+
+/* =====================================
+   5. LAYER JALUR KERETA API
+===================================== */
+
+map.createPane('pane_JalurKeretaApi_2');
+map.getPane('pane_JalurKeretaApi_2').style.zIndex = 402;
+
+function pop_JalurKeretaApi_2(feature, layer) {
+    addHighlight(layer);
+    layer.bindPopup('Jalur Kereta Api');
+}
+
+function style_JalurKeretaApi_2() {
+    return {
+        pane: 'pane_JalurKeretaApi_2',
+        color: 'rgba(255,7,17,1)',
+        weight: 7,
+        lineCap: 'square',
+        lineJoin: 'bevel',
+        fillOpacity: 0,
+        interactive: true
+    };
+}
+
+var layer_JalurKeretaApi_2 = L.geoJson(
+    json_JalurKeretaApi_2,
+    {
+        pane: 'pane_JalurKeretaApi_2',
+        onEachFeature: pop_JalurKeretaApi_2,
+        style: style_JalurKeretaApi_2
+    }
+).addTo(map);
+
+
+/* =====================================
+   6. LAYER TITIK STASIUN
+===================================== */
+
+map.createPane('pane_TitikStasiun_3');
+map.getPane('pane_TitikStasiun_3').style.zIndex = 403;
+
+function pop_TitikStasiun_3(feature, layer) {
+    addHighlight(layer);
+
+    var nama = feature.properties['namobj'] ?? 'Nama stasiun tidak tersedia';
+
+    layer.bindPopup(
+        '<b>Nama Stasiun</b><br>' + nama
+    );
+}
+
+function style_TitikStasiun_3() {
+    return L.icon({
+        iconUrl: 'markers/TitikStasiun_3.svg',
+        iconSize: [17.48, 17.48]
+    });
+}
+
+var layer_TitikStasiun_3 = L.geoJson(
+    json_TitikStasiun_3,
+    {
+        pane: 'pane_TitikStasiun_3',
+        onEachFeature: pop_TitikStasiun_3,
+        pointToLayer: function(feature, latlng) {
+            return L.marker(latlng, {
+                icon: style_TitikStasiun_3()
+            });
+        }
+    }
+).addTo(map);
+
+
+/* =====================================
+   7. LAYER BATAS KABUPATEN/KOTA
+===================================== */
+
+map.createPane('pane_BatasKabKota_4');
+map.getPane('pane_BatasKabKota_4').style.zIndex = 404;
+
+function pop_BatasKabKota_4(feature, layer) {
+    addHighlight(layer);
+    layer.bindPopup('Batas Kabupaten/Kota');
+}
+
+function style_BatasKabKota_4() {
+    return {
+        pane: 'pane_BatasKabKota_4',
+        color: 'rgba(0,0,0,1)',
+        weight: 1,
+        fillOpacity: 0,
+        interactive: true
+    };
+}
+
+var layer_BatasKabKota_4 = L.geoJson(
+    json_BatasKabKota_4,
+    {
+        pane: 'pane_BatasKabKota_4',
+        onEachFeature: pop_BatasKabKota_4,
+        style: style_BatasKabKota_4
+    }
+).addTo(map);
+
+
+/* =====================================
+   8. KONTROL ZOOM DAN PENGUKURAN
+===================================== */
+
+L.control.zoom({
+    position: 'topleft'
+}).addTo(map);
+
+var measureControl = new L.Control.Measure({
+    position: 'topleft',
+    primaryLengthUnit: 'meters',
+    secondaryLengthUnit: 'kilometers',
+    primaryAreaUnit: 'sqmeters',
+    secondaryAreaUnit: 'hectares'
+});
+
+measureControl.addTo(map);
+
+var measureButton = document.querySelector(
+    '.leaflet-control-measure-toggle'
+);
+
+if (measureButton) {
+    measureButton.innerHTML = '';
+    measureButton.classList.add('fas', 'fa-ruler');
+}
+
+L.control.scale({
+    position: 'bottomleft',
+    imperial: false,
+    metric: true,
+    maxWidth: 150
+}).addTo(map);
+
+
+/* =====================================
+   9. KONTROL LAYER
+===================================== */
+
+var overlaysTree = [
+    {
+        label: '<img src="legend/TitikStasiun_3.png" /> Titik Stasiun',
+        layer: layer_TitikStasiun_3
+    },
+    {
+        label: '<img src="legend/JalurKeretaApi_2.png" /> Jalur Kereta Api',
+        layer: layer_JalurKeretaApi_2
+    },
+    {
+        label: '<img src="legend/GenanganAir_1.png" /> Genangan Air',
+        layer: layer_GenanganAir_1
+    },
+    {
+        label: '<img src="legend/BatasKabKota_4.png" /> Batas Kab/Kota',
+        layer: layer_BatasKabKota_4
+    },
+    {
+        label: 'Google Road',
+        layer: layer_GoogleRoad_0
+    }
+];
+
+var layerControl = L.control.layers.tree(
+    null,
+    overlaysTree,
+    {
+        collapsed: false
+    }
+).addTo(map);
+
+
+/* =====================================
+   10. WIDGET PENCARIAN LOKASI
+===================================== */
+
+var searchControl = L.control({
+    position: 'topright'
+});
+
+searchControl.onAdd = function() {
+    var div = L.DomUtil.create('div', 'custom-widget');
+
+    div.innerHTML = `
+        <div class="widget-title">Cari Lokasi</div>
+        <form id="locationSearch">
+            <input
+                class="search-input"
+                id="locationInput"
+                type="text"
+                placeholder="Nama lokasi..."
+            >
+            <button class="widget-button" type="submit">
+                Cari
+            </button>
+        </form>
+    `;
+
+    L.DomEvent.disableClickPropagation(div);
+    L.DomEvent.disableScrollPropagation(div);
+
+    return div;
 };
 
-layers.boundary.addTo(map);
-layers.flood.addTo(map);
-layers.rails.addTo(map);
-layers.stations.addTo(map);
+searchControl.addTo(map);
 
-function toggle(name,show){
- if(show) layers[name].addTo(map);
- else map.removeLayer(layers[name]);
-}
+var searchMarker = null;
 
-function featureCount(data){
- if(!data) return 0;
- if(data.features) return data.features.length;
- return 0;
-}
+document.getElementById('locationSearch').addEventListener(
+    'submit',
+    function(e) {
+        e.preventDefault();
 
-document.getElementById('stationCount').textContent=featureCount(stationData);
-document.getElementById('floodCount').textContent=featureCount(floodData);
-document.getElementById('railCount').textContent=featureCount(railData);
+        var query = document.getElementById('locationInput')
+            .value.trim();
 
-// Menyesuaikan tampilan awal berdasarkan data
-const allBounds=L.featureGroup([
- layers.boundary,layers.flood,layers.rails,layers.stations
-]).getBounds();
+        if (!query) {
+            alert('Masukkan nama lokasi terlebih dahulu.');
+            return;
+        }
 
-if(allBounds.isValid()){
- map.fitBounds(allBounds,{padding:[20,20]});
-}
-const initialView=map.getBounds();
+        fetch(
+            'https://nominatim.openstreetmap.org/search?format=json&q=' +
+            encodeURIComponent(query)
+        )
+        .then(response => response.json())
+        .then(data => {
+            if (!data.length) {
+                alert('Lokasi tidak ditemukan.');
+                return;
+            }
 
-function homeMap(){
- if(allBounds.isValid()) map.fitBounds(allBounds,{padding:[20,20]});
- else map.setView([-6.2,106.82],11);
-}
+            var lat = Number(data[0].lat);
+            var lon = Number(data[0].lon);
 
-// Koordinat kursor
-map.on('mousemove',function(e){
- document.getElementById('coordinates').textContent=
- 'Koordinat: '+e.latlng.lat.toFixed(5)+' , '+e.latlng.lng.toFixed(5);
+            map.setView([lat, lon], 15);
+
+            if (searchMarker) {
+                map.removeLayer(searchMarker);
+            }
+
+            searchMarker = L.marker([lat, lon])
+                .addTo(map)
+                .bindPopup(data[0].display_name)
+                .openPopup();
+        })
+        .catch(function() {
+            alert('Pencarian gagal. Periksa koneksi internet.');
+        });
+    }
+);
+
+
+/* =====================================
+   11. WIDGET TOMBOL HOME
+===================================== */
+
+var homeControl = L.control({
+    position: 'topleft'
 });
 
-// Pencarian lokasi menggunakan OpenStreetMap
-let searchMarker=null;
-function searchLocation(){
- let q=document.getElementById('searchInput').value.trim();
- if(!q) return alert('Masukkan lokasi yang ingin dicari.');
+homeControl.onAdd = function() {
+    var button = L.DomUtil.create(
+        'button',
+        'home-button'
+    );
 
- fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+
- encodeURIComponent(q+', Jakarta, Indonesia'))
- .then(r=>r.json())
- .then(data=>{
-  if(!data.length) return alert('Lokasi tidak ditemukan.');
-  let lat=Number(data[0].lat);
-  let lon=Number(data[0].lon);
+    button.innerHTML = '&#8962;';
+    button.title = 'Kembali ke tampilan awal';
 
-  map.setView([lat,lon],16);
-  if(searchMarker) map.removeLayer(searchMarker);
-  searchMarker=L.marker([lat,lon]).addTo(map)
-   .bindPopup('<b>'+q+'</b>').openPopup();
- })
- .catch(()=>alert('Pencarian gagal. Periksa koneksi internet.'));
-}
+    L.DomEvent.disableClickPropagation(button);
 
-document.getElementById('searchInput').addEventListener('keydown',e=>{
- if(e.key==='Enter') searchLocation();
+    L.DomEvent.on(button, 'click', function() {
+        map.fitBounds(initialBounds);
+    });
+
+    return button;
+};
+
+homeControl.addTo(map);
+
+
+/* =====================================
+   12. WIDGET KOORDINAT KURSOR
+===================================== */
+
+var coordinateControl = L.control({
+    position: 'bottomright'
 });
 
-// Pengukuran jarak
-let measuring=false;
-let measurePoints=[];
-let measureLine=null;
-let measureMarkers=[];
+coordinateControl.onAdd = function() {
+    this.div = L.DomUtil.create(
+        'div',
+        'custom-widget'
+    );
 
-function startMeasure(){
- clearMeasure();
- measuring=true;
- alert('Klik dua titik pada peta untuk mengukur jarak.');
-}
+    this.div.style.fontSize = '11px';
+    this.div.innerHTML = 'Koordinat: Gerakkan kursor pada peta';
 
-map.on('click',function(e){
- if(!measuring) return;
+    return this.div;
+};
 
- measurePoints.push(e.latlng);
- measureMarkers.push(L.circleMarker(e.latlng,{
-  radius:5,color:'#fff',weight:2,fillColor:'#1769aa',fillOpacity:1
- }).addTo(map));
+coordinateControl.addTo(map);
 
- if(measurePoints.length===2){
-  let distance=map.distance(measurePoints[0],measurePoints[1]);
-  measureLine=L.polyline(measurePoints,{
-   color:'#1769aa',weight:4,dashArray:'6 5'
-  }).addTo(map);
-
-  L.popup().setLatLng(e.latlng)
-   .setContent('<b>Jarak: '+(distance/1000).toFixed(3)+' km</b>')
-   .openOn(map);
-
-  measuring=false;
- }
+map.on('mousemove', function(e) {
+    coordinateControl.getContainer().innerHTML =
+        'Latitude: ' + e.latlng.lat.toFixed(5) +
+        '<br>Longitude: ' + e.latlng.lng.toFixed(5);
 });
 
-function clearMeasure(){
- measuring=false;
- measurePoints=[];
- if(measureLine) map.removeLayer(measureLine);
- measureLine=null;
- measureMarkers.forEach(m=>map.removeLayer(m));
- measureMarkers=[];
- map.closePopup();
-}
+
+/* =====================================
+   13. WIDGET INFORMASI JUMLAH FITUR
+===================================== */
+
+var infoControl = L.control({
+    position: 'bottomleft'
+});
+
+infoControl.onAdd = function() {
+    var div = L.DomUtil.create(
+        'div',
+        'custom-widget'
+    );
+
+    var jumlahGenangan =
+        layer_GenanganAir_1.getLayers().length;
+
+    var jumlahJalur =
+        layer_JalurKeretaApi_2.getLayers().length;
+
+    var jumlahStasiun =
+        layer_TitikStasiun_3.getLayers().length;
+
+    var jumlahBatas =
+        layer_BatasKabKota_4.getLayers().length;
+
+    div.innerHTML = `
+        <div class="widget-title">Informasi Peta</div>
+        <div class="info-content">
+            Genangan Air: <b>${jumlahGenangan}</b><br>
+            Jalur Kereta Api: <b>${jumlahJalur}</b><br>
+            Titik Stasiun: <b>${jumlahStasiun}</b><br>
+            Batas Kab/Kota: <b>${jumlahBatas}</b>
+        </div>
+    `;
+
+    L.DomEvent.disableClickPropagation(div);
+
+    return div;
+};
+
+infoControl.addTo(map);
+
+
+/* =====================================
+   14. RESPONSIVE MAP
+===================================== */
+
+setTimeout(function() {
+    map.invalidateSize();
+}, 300);
+
 </script>
-
 </body>
 </html>
