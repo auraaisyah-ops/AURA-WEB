@@ -1,129 +1,163 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 
-    <link rel="stylesheet" href="css/leaflet.css">
-    <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
-    <link rel="stylesheet" href="css/qgis2web.css">
-    <link rel="stylesheet" href="css/fontawesome-all.min.css">
-    <link rel="stylesheet" href="css/leaflet.photon.css">
-    <link rel="stylesheet" href="css/leaflet-measure.css">
+<link rel="stylesheet" href="css/leaflet.css">
+<link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+<link rel="stylesheet" href="css/qgis2web.css">
+<link rel="stylesheet" href="css/fontawesome-all.min.css">
+<link rel="stylesheet" href="css/leaflet.photon.css">
+<link rel="stylesheet" href="css/leaflet-measure.css">
 
-    <title>Jaringan Kereta Api dan Sebaran Genangan Air di DKI Jakarta</title>
+<title>Jaringan Kereta Api dan Sebaran Genangan Air di DKI Jakarta</title>
 
-    <style>
-        html, body {
-            width: 100%;
-            height: 100%;
-            margin: 0;
-            padding: 0;
-        }
+<style>
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
 
-        #header {
-            height: 74px;
-            background: #3182bd;
-            padding: 8px 18px;
-            box-sizing: border-box;
-            text-align: center;
-            color: white;
-            font-family: Arial, sans-serif;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+#header {
+    height: 74px;
+    background: #3182bd;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8px 15px;
+    box-sizing: border-box;
+}
 
-        #header h1 {
-            margin: 0;
-            font-size: 24px;
-            font-weight: bold;
-        }
+#header h1 {
+    margin: 0;
+    font-size: 23px;
+}
 
-        #map {
-            width: 100%;
-            height: calc(100% - 74px);
-        }
+#map {
+    width: 100%;
+    height: calc(100% - 74px);
+}
 
-        .map-legend {
-            background: white;
-            padding: 9px 12px;
-            border: 1px solid #999;
-            border-radius: 4px;
-            font-family: Arial, sans-serif;
-            font-size: 12px;
-            line-height: 22px;
-            box-shadow: 0 1px 5px rgba(0,0,0,0.3);
-        }
+.widget-panel {
+    background: white;
+    padding: 12px;
+    border-radius: 5px;
+    box-shadow: 0 1px 6px rgba(0,0,0,.3);
+    width: 235px;
+    font-size: 12px;
+    box-sizing: border-box;
+}
 
-        .map-legend strong {
-            display: block;
-            margin-bottom: 5px;
-            font-size: 13px;
-        }
+.widget-panel h3 {
+    color: #3182bd;
+    font-size: 14px;
+    margin: 0 0 9px;
+}
 
-        .legend-color {
-            display: inline-block;
-            width: 18px;
-            height: 10px;
-            margin-right: 6px;
-            vertical-align: middle;
-        }
+.widget-panel input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+}
 
-        .legend-line {
-            display: inline-block;
-            width: 20px;
-            border-top: 4px solid red;
-            margin-right: 5px;
-            vertical-align: middle;
-        }
+.widget-panel button {
+    background: #3182bd;
+    color: white;
+    border: none;
+    padding: 7px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 5px;
+}
 
-        .legend-boundary {
-            display: inline-block;
-            width: 20px;
-            border-top: 2px solid black;
-            margin-right: 5px;
-            vertical-align: middle;
-        }
+.widget-panel button:hover {
+    background: #24618f;
+}
 
-        .home-button {
-            background: white;
-            border: 2px solid rgba(0,0,0,0.2);
-            border-radius: 4px;
-            padding: 7px 10px;
-            cursor: pointer;
-            font-size: 18px;
-            text-align: center;
-        }
+.widget-stats {
+    border-top: 1px solid #ddd;
+    margin-top: 10px;
+    padding-top: 8px;
+    line-height: 1.9;
+}
 
-        .coordinate-box {
-            background: white;
-            padding: 6px 9px;
-            border: 1px solid #999;
-            border-radius: 4px;
-            font-family: Arial, sans-serif;
-            font-size: 11px;
-        }
+.map-legend {
+    background: white;
+    padding: 10px 12px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 22px;
+    box-shadow: 0 1px 5px rgba(0,0,0,.3);
+}
 
-        @media (max-width: 650px) {
-            #header {
-                height: 64px;
-                padding: 6px 10px;
-            }
+.map-legend strong {
+    display: block;
+    margin-bottom: 5px;
+}
 
-            #header h1 {
-                font-size: 18px;
-            }
+.legend-line {
+    display: inline-block;
+    width: 20px;
+    border-top: 4px solid red;
+    margin-right: 6px;
+    vertical-align: middle;
+}
 
-            #map {
-                height: calc(100% - 64px);
-            }
-        }
-    </style>
+.legend-boundary {
+    display: inline-block;
+    width: 20px;
+    border-top: 2px solid black;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+.legend-water {
+    display: inline-block;
+    width: 18px;
+    height: 11px;
+    background: #cfe9fc;
+    border: 1px solid #6e6e6e;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+.coordinate-box {
+    background: white;
+    border: 1px solid #aaa;
+    padding: 6px 9px;
+    border-radius: 4px;
+    font-size: 11px;
+}
+
+.home-button {
+    background: white;
+    border: 2px solid rgba(0,0,0,.2);
+    border-radius: 4px;
+    padding: 7px 10px;
+    cursor: pointer;
+    font-size: 18px;
+    text-align: center;
+}
+
+@media(max-width:650px) {
+    #header { height: 64px; }
+    #header h1 { font-size: 17px; }
+    #map { height: calc(100% - 64px); }
+    .widget-panel { width: 190px; }
+}
+</style>
 </head>
 
 <body>
@@ -153,6 +187,33 @@
 <script src="data/BatasKabKota_4.js"></script>
 
 <script>
+/* =========================
+   PETA DASAR
+========================= */
+
+var map = L.map('map', {
+    zoomControl: false,
+    maxZoom: 28,
+    minZoom: 1
+}).fitBounds([
+    [-6.485686483097711,106.67062117276558],
+    [-6.046184055540042,107.06753385363021]
+]);
+
+var initialBounds = [
+    [-6.485686483097711,106.67062117276558],
+    [-6.046184055540042,107.06753385363021]
+];
+
+var hash = new L.Hash(map);
+
+map.attributionControl.setPrefix(
+    'WebGIS DKI Jakarta · Leaflet · QGIS'
+);
+
+var autolinker = new Autolinker({
+    truncate: {length: 30, location: 'smart'}
+});
 
 var highlightLayer;
 
@@ -164,37 +225,15 @@ function highlightFeature(e) {
         e.target.feature.geometry.type === 'MultiLineString'
     ) {
         highlightLayer.setStyle({
-            color: 'rgba(255,255,0,1)'
+            color: 'yellow'
         });
     } else {
         highlightLayer.setStyle({
-            fillColor: 'rgba(255,255,0,1)',
+            fillColor: 'yellow',
             fillOpacity: 1
         });
     }
 }
-
-var map = L.map('map', {
-    zoomControl: false,
-    maxZoom: 28,
-    minZoom: 1
-}).fitBounds([
-    [-6.485686483097711,106.67062117276558],
-    [-6.046184055540042,107.06753385363021]
-]);
-
-var hash = new L.Hash(map);
-
-map.attributionControl.setPrefix(
-    'WebGIS DKI Jakarta · Leaflet · QGIS'
-);
-
-var autolinker = new Autolinker({
-    truncate: {
-        length: 30,
-        location: 'smart'
-    }
-});
 
 function removeEmptyRowsFromPopupContent(content, feature) {
     var tempDiv = document.createElement('div');
@@ -218,46 +257,14 @@ function removeEmptyRowsFromPopupContent(content, feature) {
     return tempDiv.innerHTML;
 }
 
-function addClassToPopupIfMedia(content, popup) {
-    var tempDiv = document.createElement('div');
-    tempDiv.innerHTML = content;
+/* =========================
+   KONTROL PETA
+========================= */
 
-    var imgTd = tempDiv.querySelector('td img');
-
-    if (imgTd) {
-        var src = imgTd.getAttribute('src');
-
-        if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
-            popup._contentNode.classList.add('media');
-
-            var img = popup._contentNode.querySelector('td img');
-
-            if (img) {
-                if (img.complete && img.naturalHeight > 0) {
-                    popup.update();
-                } else {
-                    img.addEventListener('load', function() {
-                        popup.update();
-                    });
-                    img.addEventListener('error', function() {
-                        popup.update();
-                    });
-                }
-            }
-        } else {
-            popup._contentNode.classList.remove('media');
-        }
-    } else {
-        popup._contentNode.classList.remove('media');
-    }
-}
-
-/* ZOOM */
 L.control.zoom({
     position: 'topleft'
 }).addTo(map);
 
-/* PENGUKURAN */
 var measureControl = new L.Control.Measure({
     position: 'topleft',
     primaryLengthUnit: 'meters',
@@ -268,7 +275,6 @@ var measureControl = new L.Control.Measure({
 
 measureControl.addTo(map);
 
-/* SKALA */
 L.control.scale({
     position: 'bottomleft',
     imperial: false,
@@ -276,27 +282,15 @@ L.control.scale({
     maxWidth: 150
 }).addTo(map);
 
-var measureButton = document.getElementsByClassName(
-    'leaflet-control-measure-toggle'
-)[0];
+/* =========================
+   TOMBOL HOME
+========================= */
 
-if (measureButton) {
-    measureButton.innerHTML = '';
-    measureButton.className += ' fas fa-ruler';
-}
-
-/* TAMPILAN AWAL */
-var initialBounds = [
-    [-6.485686483097711,106.67062117276558],
-    [-6.046184055540042,107.06753385363021]
-];
-
-/* TOMBOL HOME */
 var homeControl = L.control({
     position: 'topleft'
 });
 
-homeControl.onAdd = function(map) {
+homeControl.onAdd = function() {
     var div = L.DomUtil.create('div', 'home-button');
     div.innerHTML = '⌂';
     div.title = 'Kembali ke tampilan awal';
@@ -312,14 +306,17 @@ homeControl.onAdd = function(map) {
 
 homeControl.addTo(map);
 
-/* KOORDINAT KURSOR */
+/* =========================
+   KOORDINAT KURSOR
+========================= */
+
 var coordinateControl = L.control({
     position: 'bottomright'
 });
 
-coordinateControl.onAdd = function(map) {
+coordinateControl.onAdd = function() {
     this._div = L.DomUtil.create('div', 'coordinate-box');
-    this._div.innerHTML = 'Koordinat: arahkan kursor ke peta';
+    this._div.innerHTML = 'Koordinat: -';
     return this._div;
 };
 
@@ -331,7 +328,10 @@ map.on('mousemove', function(e) {
         ' | Long: ' + e.latlng.lng.toFixed(5);
 });
 
-/* GOOGLE ROAD */
+/* =========================
+   GOOGLE ROAD
+========================= */
+
 map.createPane('pane_GoogleRoad_0');
 map.getPane('pane_GoogleRoad_0').style.zIndex = 400;
 
@@ -351,7 +351,10 @@ map.addLayer(layer_GoogleRoad_0);
 
 var bounds_group = new L.featureGroup([]);
 
-/* GENANGAN AIR */
+/* =========================
+   GENANGAN AIR
+========================= */
+
 function pop_GenanganAir_1(feature, layer) {
     layer.on({
         mouseout: function(e) {
@@ -366,26 +369,22 @@ function pop_GenanganAir_1(feature, layer) {
 
     var popupContent = '<table>\
         <tr><th>FID</th><td>' +
-        (feature.properties['fid'] !== null ? feature.properties['fid'] : '') +
+        (feature.properties['fid'] != null ? feature.properties['fid'] : '') +
         '</td></tr>\
         <tr><th>KECAMATAN</th><td>' +
-        (feature.properties['kecamatan'] !== null ? feature.properties['kecamatan'] : '') +
+        (feature.properties['kecamatan'] != null ? feature.properties['kecamatan'] : '') +
         '</td></tr>\
         <tr><th>KELURAHAN</th><td>' +
-        (feature.properties['kelurahan'] !== null ? feature.properties['kelurahan'] : '') +
+        (feature.properties['kelurahan'] != null ? feature.properties['kelurahan'] : '') +
         '</td></tr>\
         <tr><th>KETERANGAN</th><td>' +
-        (feature.properties['keterangan'] !== null ? feature.properties['keterangan'] : '') +
-        '</td></tr>\
-        </table>';
+        (feature.properties['keterangan'] != null ? feature.properties['keterangan'] : '') +
+        '</td></tr></table>';
 
-    var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-
-    layer.on('popupopen', function(e) {
-        addClassToPopupIfMedia(content, e.popup);
-    });
-
-    layer.bindPopup(content, {maxHeight: 400});
+    layer.bindPopup(
+        removeEmptyRowsFromPopupContent(popupContent, feature),
+        {maxHeight: 400}
+    );
 }
 
 function style_GenanganAir_1_0() {
@@ -403,24 +402,23 @@ function style_GenanganAir_1_0() {
 
 map.createPane('pane_GenanganAir_1');
 map.getPane('pane_GenanganAir_1').style.zIndex = 401;
-map.getPane('pane_GenanganAir_1').style['mix-blend-mode'] = 'normal';
 
-var layer_GenanganAir_1 = new L.geoJson(
-    json_GenanganAir_1,
-    {
-        interactive: true,
-        dataVar: 'json_GenanganAir_1',
-        layerName: 'layer_GenanganAir_1',
-        pane: 'pane_GenanganAir_1',
-        onEachFeature: pop_GenanganAir_1,
-        style: style_GenanganAir_1_0
-    }
-);
+var layer_GenanganAir_1 = new L.geoJson(json_GenanganAir_1, {
+    interactive: true,
+    dataVar: 'json_GenanganAir_1',
+    layerName: 'layer_GenanganAir_1',
+    pane: 'pane_GenanganAir_1',
+    onEachFeature: pop_GenanganAir_1,
+    style: style_GenanganAir_1_0
+});
 
 bounds_group.addLayer(layer_GenanganAir_1);
 map.addLayer(layer_GenanganAir_1);
 
-/* JALUR KERETA API */
+/* =========================
+   JALUR KERETA API
+========================= */
+
 function pop_JalurKeretaApi_2(feature, layer) {
     layer.on({
         mouseout: function(e) {
@@ -451,24 +449,23 @@ function style_JalurKeretaApi_2_0() {
 
 map.createPane('pane_JalurKeretaApi_2');
 map.getPane('pane_JalurKeretaApi_2').style.zIndex = 402;
-map.getPane('pane_JalurKeretaApi_2').style['mix-blend-mode'] = 'normal';
 
-var layer_JalurKeretaApi_2 = new L.geoJson(
-    json_JalurKeretaApi_2,
-    {
-        interactive: true,
-        dataVar: 'json_JalurKeretaApi_2',
-        layerName: 'layer_JalurKeretaApi_2',
-        pane: 'pane_JalurKeretaApi_2',
-        onEachFeature: pop_JalurKeretaApi_2,
-        style: style_JalurKeretaApi_2_0
-    }
-);
+var layer_JalurKeretaApi_2 = new L.geoJson(json_JalurKeretaApi_2, {
+    interactive: true,
+    dataVar: 'json_JalurKeretaApi_2',
+    layerName: 'layer_JalurKeretaApi_2',
+    pane: 'pane_JalurKeretaApi_2',
+    onEachFeature: pop_JalurKeretaApi_2,
+    style: style_JalurKeretaApi_2_0
+});
 
 bounds_group.addLayer(layer_JalurKeretaApi_2);
 map.addLayer(layer_JalurKeretaApi_2);
 
-/* TITIK STASIUN */
+/* =========================
+   TITIK STASIUN
+========================= */
+
 function pop_TitikStasiun_3(feature, layer) {
     layer.on({
         mouseout: function(e) {
@@ -483,9 +480,9 @@ function pop_TitikStasiun_3(feature, layer) {
 
     var popupContent = '<table>\
         <tr><th>Nama Stasiun</th><td>' +
-        (feature.properties['namobj'] !== null ? feature.properties['namobj'] : '') +
-        '</td></tr>\
-        </table>';
+        (feature.properties['namobj'] != null ?
+        feature.properties['namobj'] : '') +
+        '</td></tr></table>';
 
     layer.bindPopup(
         removeEmptyRowsFromPopupContent(popupContent, feature),
@@ -502,28 +499,27 @@ function style_TitikStasiun_3_0() {
 
 map.createPane('pane_TitikStasiun_3');
 map.getPane('pane_TitikStasiun_3').style.zIndex = 403;
-map.getPane('pane_TitikStasiun_3').style['mix-blend-mode'] = 'normal';
 
-var layer_TitikStasiun_3 = new L.geoJson(
-    json_TitikStasiun_3,
-    {
-        interactive: true,
-        dataVar: 'json_TitikStasiun_3',
-        layerName: 'layer_TitikStasiun_3',
-        pane: 'pane_TitikStasiun_3',
-        onEachFeature: pop_TitikStasiun_3,
-        pointToLayer: function(feature, latlng) {
-            return L.marker(latlng, {
-                icon: style_TitikStasiun_3_0()
-            });
-        }
+var layer_TitikStasiun_3 = new L.geoJson(json_TitikStasiun_3, {
+    interactive: true,
+    dataVar: 'json_TitikStasiun_3',
+    layerName: 'layer_TitikStasiun_3',
+    pane: 'pane_TitikStasiun_3',
+    onEachFeature: pop_TitikStasiun_3,
+    pointToLayer: function(feature, latlng) {
+        return L.marker(latlng, {
+            icon: style_TitikStasiun_3_0()
+        });
     }
-);
+});
 
 bounds_group.addLayer(layer_TitikStasiun_3);
 map.addLayer(layer_TitikStasiun_3);
 
-/* BATAS KABUPATEN/KOTA */
+/* =========================
+   BATAS KABUPATEN/KOTA
+========================= */
+
 function pop_BatasKabKota_4(feature, layer) {
     layer.on({
         mouseout: function(e) {
@@ -552,24 +548,23 @@ function style_BatasKabKota_4_0() {
 
 map.createPane('pane_BatasKabKota_4');
 map.getPane('pane_BatasKabKota_4').style.zIndex = 404;
-map.getPane('pane_BatasKabKota_4').style['mix-blend-mode'] = 'normal';
 
-var layer_BatasKabKota_4 = new L.geoJson(
-    json_BatasKabKota_4,
-    {
-        interactive: true,
-        dataVar: 'json_BatasKabKota_4',
-        layerName: 'layer_BatasKabKota_4',
-        pane: 'pane_BatasKabKota_4',
-        onEachFeature: pop_BatasKabKota_4,
-        style: style_BatasKabKota_4_0
-    }
-);
+var layer_BatasKabKota_4 = new L.geoJson(json_BatasKabKota_4, {
+    interactive: true,
+    dataVar: 'json_BatasKabKota_4',
+    layerName: 'layer_BatasKabKota_4',
+    pane: 'pane_BatasKabKota_4',
+    onEachFeature: pop_BatasKabKota_4,
+    style: style_BatasKabKota_4_0
+});
 
 bounds_group.addLayer(layer_BatasKabKota_4);
 map.addLayer(layer_BatasKabKota_4);
 
-/* PANEL LAYER */
+/* =========================
+   PANEL LAYER
+========================= */
+
 var overlaysTree = [
     {
         label: '<img src="legend/TitikStasiun_3.png" /> Titik Stasiun',
@@ -596,49 +591,34 @@ var overlaysTree = [
 var lay = L.control.layers.tree(
     null,
     overlaysTree,
-    {
-        collapsed: false
-    }
+    {collapsed: false}
 );
 
 lay.addTo(map);
 
-/* LEGENDA */
+/* =========================
+   LEGENDA
+========================= */
+
 var legend = L.control({
     position: 'bottomright'
 });
 
-legend.onAdd = function(map) {
+legend.onAdd = function() {
     var div = L.DomUtil.create('div', 'map-legend');
 
     div.innerHTML = `
-        <strong>LEGENDA</strong>
-
-        <div>
-            <span class="legend-color"
-            style="background:#cfe9fc;border:1px solid #6e6e6e;"></span>
-            Genangan Air
-        </div>
-
-        <div>
-            <span class="legend-line"></span>
-            Jalur Kereta Api
-        </div>
-
+        <strong>LEGENDA PETA</strong>
+        <div><span class="legend-water"></span> Genangan Air</div>
+        <div><span class="legend-line"></span> Jalur Kereta Api</div>
         <div>
             <img src="markers/TitikStasiun_3.svg"
             style="width:16px;height:16px;vertical-align:middle;margin-right:6px;">
             Titik Stasiun
         </div>
-
+        <div><span class="legend-boundary"></span> Batas Kabupaten/Kota</div>
         <div>
-            <span class="legend-boundary"></span>
-            Batas Kabupaten/Kota
-        </div>
-
-        <div>
-            <span class="legend-color"
-            style="background:#ddd;border:1px solid #999;"></span>
+            <span class="legend-water" style="background:#ddd;border-color:#999;"></span>
             Google Road
         </div>
     `;
@@ -648,7 +628,128 @@ legend.onAdd = function(map) {
 
 legend.addTo(map);
 
-</script>
+/* =========================
+   PANEL PENCARIAN DAN STATISTIK
+========================= */
 
+var widgetControl = L.control({
+    position: 'topleft'
+});
+
+widgetControl.onAdd = function() {
+    var div = L.DomUtil.create('div', 'widget-panel');
+
+    div.innerHTML = `
+        <h3>WEBGIS DKI JAKARTA</h3>
+
+        <input type="text" id="searchPlace"
+        placeholder="Cari nama tempat atau lokasi...">
+
+        <button id="searchButton">Cari Lokasi</button>
+        <button id="resetButton">Reset Peta</button>
+
+        <div class="widget-stats">
+            <strong>STATISTIK PETA</strong>
+            Genangan Air: <span id="countFlood">-</span><br>
+            Jalur Kereta Api: <span id="countRail">-</span><br>
+            Titik Stasiun: <span id="countStation">-</span><br>
+            Batas Kab/Kota: <span id="countBoundary">-</span>
+        </div>
+    `;
+
+    L.DomEvent.disableClickPropagation(div);
+    L.DomEvent.disableScrollPropagation(div);
+
+    return div;
+};
+
+widgetControl.addTo(map);
+
+/* HITUNG JUMLAH FITUR */
+
+document.getElementById('countFlood').innerHTML =
+    layer_GenanganAir_1.getLayers().length;
+
+document.getElementById('countRail').innerHTML =
+    layer_JalurKeretaApi_2.getLayers().length;
+
+document.getElementById('countStation').innerHTML =
+    layer_TitikStasiun_3.getLayers().length;
+
+document.getElementById('countBoundary').innerHTML =
+    layer_BatasKabKota_4.getLayers().length;
+
+/* =========================
+   PENCARIAN LOKASI
+========================= */
+
+var searchMarker;
+
+document.getElementById('searchButton').addEventListener('click', searchLocation);
+
+document.getElementById('searchPlace').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+        searchLocation();
+    }
+});
+
+async function searchLocation() {
+    var place = document.getElementById('searchPlace').value.trim();
+
+    if (!place) {
+        alert('Masukkan nama lokasi terlebih dahulu.');
+        return;
+    }
+
+    try {
+        var response = await fetch(
+            'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' +
+            encodeURIComponent(place + ', Jakarta, Indonesia')
+        );
+
+        var results = await response.json();
+
+        if (results.length === 0) {
+            alert('Lokasi tidak ditemukan.');
+            return;
+        }
+
+        var lat = Number(results[0].lat);
+        var lon = Number(results[0].lon);
+
+        map.setView([lat, lon], 16);
+
+        if (searchMarker) {
+            map.removeLayer(searchMarker);
+        }
+
+        searchMarker = L.marker([lat, lon])
+            .addTo(map)
+            .bindPopup('<b>' + results[0].display_name + '</b>')
+            .openPopup();
+
+    } catch (error) {
+        alert('Pencarian gagal. Periksa koneksi internet.');
+    }
+}
+
+/* RESET PETA */
+
+document.getElementById('resetButton').addEventListener('click', function() {
+    map.fitBounds(initialBounds);
+
+    if (searchMarker) {
+        map.removeLayer(searchMarker);
+        searchMarker = null;
+    }
+
+    document.getElementById('searchPlace').value = '';
+});
+
+/* =========================
+   SELESAI
+========================= */
+
+</script>
 </body>
 </html>
